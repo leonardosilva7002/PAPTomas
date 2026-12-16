@@ -11,11 +11,13 @@ const DB_PASS = '';       // XAMPP: sem password
 const SHIPPING_FEE       = 3.99;
 const FREE_SHIPPING_FROM = 60.00;
 
+// XAMPP não envia emails. Com true, o link de recuperação de password aparece no ecrã
+// (só a quem abre o site no próprio computador). Num site real tem de ser false.
+const DEMO_MAIL = true;
+
 // Gestor: termina a sessão após X segundos sem atividade
 const ADMIN_IDLE_SECONDS = 7200;
 
-const CUTS  = ['Flat', 'Roll', 'Negative', 'Hybrid'];
-const SIZES = [4, 5, 6, 7, 8, 9, 10];
 
 const ORDER_STATUSES = [
     'pendente'  => 'Pendente',

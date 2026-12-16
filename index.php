@@ -45,6 +45,31 @@ require __DIR__ . '/includes/header.php';
     </div>
   </div>
 
+  <?php $promo = find_coupon('BEMVINDO10'); if ($promo && !coupon_error($promo, 999999)): ?>
+  <a class="promo" href="<?= e(url('loja.php')) ?>">
+    <strong><?= $promo['type'] === 'percent' ? (float) $promo['value'] . '%' : euro($promo['value']) ?> de desconto</strong>
+    <span>com o cupão <b><?= e($promo['code']) ?></b><?= $promo['min_subtotal'] > 0 ? ' em compras a partir de ' . euro($promo['min_subtotal']) : '' ?></span>
+  </a>
+  <?php endif; ?>
+
+  <section class="sec" id="categorias">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 class="sec-title">Escolhe o teu corte</h2>
+        <p class="sec-copy">Cada categoria muda a forma como sentes a bola.</p>
+      </div>
+      <div class="cats">
+        <?php foreach (categories() as $cat): ?>
+        <a class="cat" href="<?= e(url('loja.php?cut=' . rawurlencode($cat['name']))) ?>">
+          <h3><?= e($cat['name']) ?></h3>
+          <p><?= e($cat['description']) ?></p>
+          <span>Ver luvas →</span>
+        </a>
+        <?php endforeach; ?>
+      </div>
+    </div>
+  </section>
+
   <section class="sec" id="destaques">
     <div class="wrap">
       <div class="sec-head">
@@ -69,32 +94,8 @@ require __DIR__ . '/includes/header.php';
         <h2 class="sec-title">Mede a mão, não adivinhes o número</h2>
         <p class="sec-copy">Mede a circunferência da palma da mão dominante, em centímetros, com a mão aberta e os dedos juntos. Arrasta a régua ou escreve o valor.</p>
       </div>
-      <div class="sizes-grid">
-        <div class="tool">
-          <label for="handInput">Circunferência da palma</label>
-          <div class="cm"><input type="number" id="handInput" min="10" max="30" step="0.5" value="21"><span>cm</span></div>
-          <input type="range" class="ruler" id="handRange" min="14" max="28" step="0.5" value="21" aria-label="Régua da circunferência da palma, em centímetros">
-          <div class="result">
-            <div class="glove-prev" id="sizeGlove"></div>
-            <div>
-              <div class="big" id="sizeBig" aria-live="polite">7</div>
-              <div class="sub">Tamanho recomendado</div>
-            </div>
-          </div>
-          <p class="tip">Entre tamanhos, escolhe sempre o maior — a luva estica menos do que encolhe.</p>
-        </div>
-        <table class="size-table" id="sizeTable">
-          <thead><tr><th>Circunferência</th><th>Tamanho</th><th>Idade orientativa</th></tr></thead>
-          <tbody>
-            <tr data-sizes="4"><td>15 – 16 cm</td><td>4</td><td>7 – 9 anos</td></tr>
-            <tr data-sizes="5"><td>17 – 18 cm</td><td>5</td><td>10 – 12 anos</td></tr>
-            <tr data-sizes="6"><td>19 – 20 cm</td><td>6</td><td>13 – 15 anos</td></tr>
-            <tr data-sizes="7"><td>21 – 22 cm</td><td>7</td><td>Adulto, mão pequena</td></tr>
-            <tr data-sizes="8"><td>23 – 24 cm</td><td>8</td><td>Adulto, mão média</td></tr>
-            <tr data-sizes="9,10"><td>25 cm ou mais</td><td>9 – 10</td><td>Adulto, mão grande</td></tr>
-          </tbody>
-        </table>
-      </div>
+      <?php require __DIR__ . '/includes/size_guide.php'; ?>
+      <div class="section-cta"><a class="btn btn-line" href="<?= e(url('tamanhos.php')) ?>">Ver o guia completo</a></div>
     </div>
   </section>
 

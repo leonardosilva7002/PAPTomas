@@ -2,7 +2,7 @@
 require __DIR__ . '/includes/bootstrap.php';
 
 $p = fetch_product((int) ($_GET['id'] ?? 0));
-if (!$p) redirect(url('loja.php'));
+if (!$p) { require __DIR__ . '/404.php'; exit; }
 
 $color  = $p['colors'][0];
 $avail  = array_values(array_filter($p['sizes'], fn($s) => $s['stock'] > 0));
@@ -63,6 +63,7 @@ require __DIR__ . '/includes/header.php';
 
         <div class="option-block">
           <div class="option-label"><span>Tamanho</span><span class="value" id="sizeValue"><?= $first ? 'Tam. ' . $first['size'] : 'Esgotado' ?></span></div>
+          <a class="size-help" href="<?= e(url('tamanhos.php')) ?>">Como escolher o tamanho?</a>
           <div class="size-pills" id="sizePills">
             <?php foreach ($p['sizes'] as $s): ?>
               <button class="size-pill<?= ($first && $s['size'] === $first['size']) ? ' selected' : '' ?>" data-size="<?= $s['size'] ?>" data-stock="<?= $s['stock'] ?>"<?= $s['stock'] < 1 ? ' disabled title="Esgotado"' : '' ?>><?= $s['size'] ?></button>
@@ -80,7 +81,10 @@ require __DIR__ . '/includes/header.php';
         </div>
 
         <div class="stock-note" id="stockNote" aria-live="polite"></div>
-        <button class="add-to-cart-big" id="addBig"<?= $first ? '' : ' disabled' ?>><?= $first ? 'Adicionar ao carrinho' : 'Esgotado' ?></button>
+        <div class="buy-row">
+          <button class="add-to-cart-big" id="addBig"<?= $first ? '' : ' disabled' ?>><?= $first ? 'Adicionar ao carrinho' : 'Esgotado' ?></button>
+          <?= wish_button($p['id'], true) ?>
+        </div>
 
         <div class="product-meta-list">
           <div><strong>Corte</strong><?= e($p['cut']) ?></div>

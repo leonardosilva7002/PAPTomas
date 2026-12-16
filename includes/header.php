@@ -12,7 +12,7 @@ $isHome    = ($navActive === 'home');
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title><?= e($pageTitle) ?></title>
 
-<link rel="icon" type="image/png" href="images/favicon.png">
+<link rel="icon" type="image/png" href="<?= e(url('images/favicon.png')) ?>">
 
 <meta name="description" content="<?= e($metaDesc) ?>">
 <meta name="theme-color" content="#4A27F0">
@@ -35,11 +35,13 @@ $isHome    = ($navActive === 'home');
     </a>
     <nav class="main-nav" id="mainNav" aria-label="Principal">
       <a href="<?= e(url('loja.php')) ?>"<?= $navActive === 'loja' ? ' aria-current="page"' : '' ?>>Loja</a>
-      <a href="<?= e(url('index.php#tamanhos')) ?>">Guia de tamanhos</a>
-      <a href="<?= e(url('index.php#opinioes')) ?>">Opiniões</a>
-      <a href="<?= e(url('index.php#newsletter')) ?>">Contacto</a>
+      <a href="<?= e(url('tamanhos.php')) ?>"<?= $navActive === 'tamanhos' ? ' aria-current="page"' : '' ?>>Tamanhos</a>
+      <?php foreach (['sobre' => 'Sobre nós', 'blog' => 'Novidades', 'faq' => 'FAQ', 'contactos' => 'Contactos'] as $k => $label): ?>
+      <a href="<?= e(url($k . '.php')) ?>"<?= $navActive === $k ? ' aria-current="page"' : '' ?>><?= e($label) ?></a>
+      <?php endforeach; ?>
     </nav>
     <div class="header-actions">
+      <a class="account-link"<?= $navActive === 'conta' ? ' aria-current="page"' : '' ?> href="<?= e(url(customer() ? 'conta/perfil.php' : 'conta/login.php')) ?>"><?= customer() ? 'Conta' : 'Entrar' ?></a>
       <button class="cart-btn" id="openCart" aria-label="Abrir carrinho">Carrinho <span id="cartCount">0</span></button>
       <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="mainNav">Menu</button>
     </div>

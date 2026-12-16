@@ -21,6 +21,3 @@ function require_admin(): void
     header('X-Robots-Tag: noindex, nofollow');
     header('Cache-Control: no-store');
 }
-?>
-
-<link rel="icon" type="image/png" href="../images/favicon.png">

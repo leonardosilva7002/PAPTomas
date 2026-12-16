@@ -1,4 +1,4 @@
-/* Calculadora de tamanhos — código original */
+/* Calculadora de tamanhos: as medidas vêm da tabela da página (configurável no gestor) */
 (function(){
   "use strict";
   const { PINK, clamp, gloveSVG } = window.CS;
@@ -6,21 +6,20 @@
   const handRange = document.getElementById('handRange');
   const sizeBig = document.getElementById('sizeBig');
   const sizeGlove = document.getElementById('sizeGlove');
-  const sizeRows = Array.from(document.querySelectorAll('#sizeTable tbody tr'));
+  const rows = Array.from(document.querySelectorAll('#sizeTable tbody tr'));
+  if(!handInput || !rows.length) return;
   sizeGlove.innerHTML = gloveSVG(PINK, null);
 
-  function sizeFor(cm){
-    if(cm < 16.5) return 4; if(cm < 18.5) return 5; if(cm < 20.5) return 6;
-    if(cm < 22.5) return 7; if(cm < 24.5) return 8; if(cm < 26) return 9; return 10;
-  }
   function setHand(cm, from){
-    cm = clamp(cm, 10, 30);
-    const s = sizeFor(cm);
-    sizeBig.textContent = s;
-    sizeGlove.style.setProperty('--s', (0.6 + (s - 4) * 0.08).toFixed(2));
-    sizeRows.forEach(r => r.classList.toggle('active', r.dataset.sizes.split(',').includes(String(s))));
+    cm = clamp(cm, 5, 40);
+    // o maior tamanho cujo mínimo (com meio centímetro de folga) a mão já atinge
+    let i = 0;
+    rows.forEach((r, k) => { if(cm >= parseFloat(r.dataset.min) - 0.5) i = k; });
+    sizeBig.textContent = rows[i].dataset.size;
+    sizeGlove.style.setProperty('--s', Math.min(1.1, 0.6 + i * 0.08).toFixed(2));
+    rows.forEach((r, k) => r.classList.toggle('active', k === i));
     if(from !== 'num') handInput.value = cm;
-    if(from !== 'range') handRange.value = clamp(cm, 14, 28);
+    if(from !== 'range') handRange.value = cm;
   }
   handInput.addEventListener('input', () => { const v = parseFloat(handInput.value); if(!isNaN(v) && v > 0) setHand(v,'num'); });
   handRange.addEventListener('input', () => setHand(parseFloat(handRange.value),'range'));

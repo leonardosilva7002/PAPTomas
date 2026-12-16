@@ -10,7 +10,7 @@ $product = $id ? fetch_product($id, false) : null;
 if ($id && !$product) { flash('Produto não encontrado.', 'error'); redirect(url('admin/produtos.php')); }
 
 $f = [
-    'name' => $product['name'] ?? '', 'cut' => $product['cut'] ?? 'Flat', 'description' => $product['description'] ?? '',
+    'name' => $product['name'] ?? '', 'cut' => $product['cut'] ?? (cuts()[0] ?? ''), 'description' => $product['description'] ?? '',
     'long_desc' => $product['long_desc'] ?? '', 'price' => isset($product) ? number_format($product['price'], 2, '.', '') : '',
     'old_price' => isset($product['old_price']) ? number_format($product['old_price'], 2, '.', '') : '',
     'featured' => (int) ($product['featured'] ?? 0), 'active' => (int) ($product['active'] ?? 1),
@@ -53,10 +53,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $colors[(int) $i] = ['id' => (int) ($_POST['color_id'][$i] ?? 0), 'name' => $n, 'hex' => $hex];
     }
     $stocks = [];
-    foreach (SIZES as $sz) if (isset($_POST['size_on'][$sz])) $stocks[$sz] = max(0, (int) ($_POST['size_stock'][$sz] ?? 0));
+    foreach (size_numbers() as $sz) if (isset($_POST['size_on'][$sz])) $stocks[$sz] = max(0, (int) ($_POST['size_stock'][$sz] ?? 0));
 
     if ($f['name'] === '' || slen($f['name']) > 100)             $errors[] = 'O nome é obrigatório (máx. 100 caracteres).';
-    if (!in_array($f['cut'], CUTS, true))                          $errors[] = 'Escolhe um corte válido.';
+    if (!in_array($f['cut'], cuts(), true))                          $errors[] = 'Escolhe um corte válido.';
     if ($f['description'] === '' || slen($f['description']) > 255) $errors[] = 'A descrição curta é obrigatória (máx. 255 caracteres).';
     if ($f['long_desc'] === '')                                    $errors[] = 'A descrição completa é obrigatória.';
     if (!is_numeric($f['price']) || (float) $f['price'] <= 0 || (float) $f['price'] > 9999) $errors[] = 'Indica um preço válido.';
@@ -213,7 +213,7 @@ admin_header($product ? 'Editar produto' : 'Novo produto', 'produtos');
   <div class="grid-2">
     <div><label for="name">Nome</label><input id="name" name="name" value="<?= e($f['name']) ?>" maxlength="100" required></div>
     <div><label for="cut">Corte</label>
-      <select id="cut" name="cut"><?php foreach (CUTS as $c): ?><option<?= $f['cut'] === $c ? ' selected' : '' ?>><?= e($c) ?></option><?php endforeach; ?></select></div>
+      <select id="cut" name="cut"><?php foreach (cuts() as $c): ?><option<?= $f['cut'] === $c ? ' selected' : '' ?>><?= e($c) ?></option><?php endforeach; ?></select></div>
     <div class="span-2"><label for="description">Descrição curta <small>(aparece nos cartões)</small></label><input id="description" name="description" value="<?= e($f['description']) ?>" maxlength="255" required></div>
     <div class="span-2"><label for="long_desc">Descrição completa</label><textarea id="long_desc" name="long_desc" rows="4" required><?= e($f['long_desc']) ?></textarea></div>
     <div><label for="price">Preço (€)</label><input id="price" name="price" value="<?= e($f['price']) ?>" inputmode="decimal" required></div>
@@ -230,7 +230,7 @@ admin_header($product ? 'Editar produto' : 'Novo produto', 'produtos');
 
   <h2>Tamanhos e stock</h2>
   <div class="size-grid">
-    <?php foreach (SIZES as $sz): ?>
+    <?php foreach (size_numbers() as $sz): ?>
       <label class="size-cell">
         <span><input type="checkbox" name="size_on[<?= $sz ?>]" value="1"<?= isset($stocks[$sz]) ? ' checked' : '' ?>> Tam. <?= $sz ?></span>
         <input type="number" min="0" name="size_stock[<?= $sz ?>]" value="<?= (int) ($stocks[$sz] ?? 0) ?>" aria-label="Stock do tamanho <?= $sz ?>">

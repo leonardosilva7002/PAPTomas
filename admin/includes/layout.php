@@ -9,7 +9,13 @@ function admin_header(string $title, string $active): void
     $nav = [
         'painel'    => ['index.php',      'Painel'],
         'produtos'  => ['produtos.php',   'Produtos'],
+        'categorias'=> ['categorias.php', 'Categorias'],
+        'tamanhos'  => ['tamanhos.php',   'Tamanhos'],
+        'cupoes'    => ['cupoes.php',     'Cupões'],
         'encomendas'=> ['encomendas.php', 'Encomendas'],
+        'utilizadores' => ['utilizadores.php', 'Utilizadores'],
+        'mensagens' => ['mensagens.php',  'Mensagens'],
+        'blog'      => ['blog.php',       'Blog'],
         'newsletter'=> ['newsletter.php', 'Newsletter'],
         'admins'    => ['admins.php',     'Administradores'],
     ];
@@ -19,6 +25,7 @@ function admin_header(string $title, string $active): void
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" href="<?= e(url('images/favicon.png')) ?>">
 <title><?= e($title) ?> — Gestor CleanSheet</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

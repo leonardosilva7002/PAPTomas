@@ -25,6 +25,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $items->execute([$id]);
                 $back = $pdo->prepare('INSERT INTO product_sizes (product_id,size,stock) VALUES (?,?,?) ON DUPLICATE KEY UPDATE stock = stock + VALUES(stock)');
                 foreach ($items as $it) $back->execute([$it['product_id'], $it['size'], $it['qty']]);
+                if ($order['coupon_code']) $pdo->prepare('UPDATE coupons SET used_count = used_count - 1 WHERE code = ? AND used_count > 0')->execute([$order['coupon_code']]);
             }
             $pdo->prepare('UPDATE orders SET status = ? WHERE id = ?')->execute([$new, $id]);
             $pdo->commit();
@@ -87,6 +88,7 @@ admin_header('Encomenda #' . str_pad((string) $id, 4, '0', STR_PAD_LEFT), 'encom
   </tbody>
   <tfoot>
     <tr><td colspan="5" class="r">Subtotal</td><td><?= euro($order['subtotal']) ?></td></tr>
+    <?php if ($order['discount'] > 0): ?><tr><td colspan="5" class="r">Desconto (<?= e($order['coupon_code']) ?>)</td><td>−<?= euro($order['discount']) ?></td></tr><?php endif; ?>
     <tr><td colspan="5" class="r">Portes</td><td><?= $order['shipping'] > 0 ? euro($order['shipping']) : 'Grátis' ?></td></tr>
     <tr class="sum"><td colspan="5" class="r">Total</td><td><b><?= euro($order['total']) ?></b></td></tr>
   </tfoot>

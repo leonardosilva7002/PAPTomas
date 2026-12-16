@@ -38,6 +38,22 @@
     setTimeout(() => { btn.textContent = 'Adicionar'; btn.classList.remove('added'); }, 1200);
   });
 
+  /* ---------- favoritos ---------- */
+  document.addEventListener('click', async e => {
+    const btn = e.target.closest('[data-wish]');
+    if(!btn) return;
+    try{
+      const r = await fetch(base + '/api/wishlist.php', {
+        method:'POST', headers:{'Content-Type':'application/json','X-CSRF-Token':csrf},
+        body: JSON.stringify({ product_id:+btn.dataset.wish })
+      });
+      const j = await r.json();
+      if(j.ok) document.querySelectorAll('[data-wish="' + btn.dataset.wish + '"]').forEach(b => b.setAttribute('aria-pressed', j.on ? 'true' : 'false'));
+      else if(j.login) location.href = j.login + '?voltar=' + encodeURIComponent(location.pathname + location.search);
+      else alert(j.error);
+    }catch(err){ alert('Sem ligação ao servidor. Tenta novamente.'); }
+  });
+
   /* ---------- newsletter ---------- */
   const form = document.getElementById('newsletterForm');
   if(form){

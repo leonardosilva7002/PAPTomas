@@ -135,3 +135,14 @@ label{display:block; font-weight:700; font-size:14px; margin:14px 0 6px;}
 .color-block .dropzone{padding:20px 16px; background:#fff;}
 .color-block .dropzone:hover,.color-block .dropzone:focus-visible{background:var(--lilac);}
 .rm-color{white-space:nowrap;}
+
+/* gráfico de vendas e ações */
+.bars{display:flex; align-items:flex-end; gap:6px; height:160px;}
+.bar{flex:1; height:100%; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; gap:4px;}
+.bar i{display:block; width:100%; background:var(--violet); min-height:2px;}
+.bar span{font-size:11px; color:var(--muted);}
+.row-actions{display:flex; gap:16px; align-items:center;} .row-actions form{margin:0;}
+
+/* tabelas largas rolam dentro do cartão em vez de passarem por baixo do do lado */
+.two-col > *{min-width:0;}
+.two-col .card{overflow-x:auto;}

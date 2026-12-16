@@ -11,16 +11,19 @@
         <h4>Loja</h4>
         <ul>
           <li><a href="<?= e(url('loja.php')) ?>">Coleção completa</a></li>
-          <li><a href="<?= e(url('index.php#tamanhos')) ?>">Guia de tamanhos</a></li>
+          <li><a href="<?= e(url('tamanhos.php')) ?>">Guia de tamanhos</a></li>
           <li><a href="<?= e(url('index.php#opinioes')) ?>">Opiniões</a></li>
+          <li><a href="<?= e(url('sobre.php')) ?>">Sobre nós</a></li>
+          <li><a href="<?= e(url('blog.php')) ?>">Novidades</a></li>
         </ul>
       </div>
       <div>
         <h4>Apoio</h4>
         <ul>
-          <li><a href="#">Trocas e devoluções</a></li>
-          <li><a href="#">Prazos de envio</a></li>
-          <li><a href="#">Cuidados com o latex</a></li>
+          <li><a href="<?= e(url('faq.php')) ?>">Perguntas frequentes</a></li>
+          <li><a href="<?= e(url('devolucoes.php')) ?>">Trocas e devoluções</a></li>
+          <li><a href="<?= e(url('faq.php#envios')) ?>">Prazos de envio</a></li>
+          <li><a href="<?= e(url('faq.php#cuidados')) ?>">Cuidados com o latex</a></li>
         </ul>
       </div>
       <div>
@@ -28,11 +31,13 @@
         <ul>
           <li><a href="mailto:ola@cleansheet.pt">ola@cleansheet.pt</a></li>
           <li><a href="tel:+351210000000">+351 21 000 00 00</a></li>
+          <li><a href="<?= e(url('contactos.php')) ?>">Formulário e horários</a></li>
         </ul>
       </div>
     </div>
     <div class="footer-bottom">
       <span>© <?= date('Y') ?> CleanSheet Co. Loja de demonstração — sem processamento de pagamentos real.</span>
+      <span><a href="<?= e(url('privacidade.php')) ?>">Privacidade e cookies</a> · <a href="<?= e(url('termos.php')) ?>">Termos e condições</a> · <a href="<?= e(url('devolucoes.php')) ?>">Devoluções</a></span>
       <span>Braga, Portugal</span>
     </div>
   </div>

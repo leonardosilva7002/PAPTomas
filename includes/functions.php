@@ -38,6 +38,23 @@ function stage_bg(string $hex): string
     return $mix($hex, '#15103D', 0.74);
 }
 
+/* Categorias (cortes), pela ordem definida no gestor */
+function categories(): array
+{
+    static $rows = null;
+    return $rows ??= db()->query('SELECT * FROM categories ORDER BY position, id')->fetchAll();
+}
+function cuts(): array { return array_column(categories(), 'name'); }
+
+/* ---------- tamanhos (guia configurável no gestor) ---------- */
+function size_guide(): array { return db()->query('SELECT * FROM sizes ORDER BY size')->fetchAll(); }
+function size_numbers(): array { return array_map(fn($r) => (int) $r['size'], size_guide()); }
+function size_range(array $r, bool $last): string
+{
+    $cm = fn($v) => str_replace('.', ',', (string) (float) $v);
+    return $last ? $cm($r['cm_min']) . ' cm ou mais' : $cm($r['cm_min']) . ' – ' . $cm($r['cm_max']) . ' cm';
+}
+
 /* ---------- produtos ---------- */
 function attach_variants(array $rows): array
 {
@@ -80,10 +97,15 @@ function attach_variants(array $rows): array
 function fetch_products(array $o = []): array
 {
     $where = ['p.active = 1']; $params = [];
-    if (!empty($o['cut']) && in_array($o['cut'], CUTS, true)) { $where[] = 'p.cut = ?'; $params[] = $o['cut']; }
+    if (!empty($o['cut']) && in_array($o['cut'], cuts(), true)) { $where[] = 'p.cut = ?'; $params[] = $o['cut']; }
     if (!empty($o['q'])) {
         $like = '%' . addcslashes($o['q'], '%_\\') . '%';
         $where[] = '(p.name LIKE ? OR p.cut LIKE ?)'; $params[] = $like; $params[] = $like;
+    }
+    if (isset($o['ids'])) {
+        if (!$o['ids']) return [];
+        $where[] = 'p.id IN (' . implode(',', array_fill(0, count($o['ids']), '?')) . ')';
+        array_push($params, ...$o['ids']);
     }
     if (!empty($o['featured'])) $where[] = 'p.featured = 1';
     $order = match ($o['sort'] ?? '') { 'price-asc' => 'p.price ASC', 'price-desc' => 'p.price DESC', default => 'p.id ASC' };
@@ -112,6 +134,7 @@ function render_tile(array $p, bool $compact = false): string
     $href = url('produto.php?id=' . $p['id']);
     ob_start(); ?>
     <article class="tile">
+      <?= wish_button($p['id']) ?>
       <a class="stage" href="<?= e($href) ?>" style="--bg:<?= e(stage_bg($c['hex'])) ?>" aria-label="Ver <?= e($p['name']) ?>">
         <?php if ($p['images']): ?><img src="<?= e(url($p['images'][0])) ?>" alt="<?= e($p['name']) ?>" loading="lazy"><?php if (count($p['images']) > 1): ?><img class="alt" src="<?= e(url($p['images'][1])) ?>" alt="" loading="lazy"><span class="more-photos"><?= count($p['images']) ?> fotos</span><?php endif; ?><?php else: ?><span class="noimg">Sem imagem</span><?php endif; ?>
         <span class="tag"><?= e($p['cut']) ?></span>
@@ -171,12 +194,37 @@ function cart_lines(): array
     return $lines;
 }
 
-function cart_totals(array $lines): array
+/* Portes grátis contam pelo subtotal antes do desconto */
+function cart_totals(array $lines, ?array $coupon = null): array
 {
     $subtotal = round(array_sum(array_column($lines, 'line_total')), 2);
     $count    = (int) array_sum(array_column($lines, 'qty'));
     $shipping = ($subtotal <= 0 || $subtotal >= FREE_SHIPPING_FROM) ? 0.0 : SHIPPING_FEE;
-    return ['count' => $count, 'subtotal' => $subtotal, 'shipping' => $shipping, 'total' => round($subtotal + $shipping, 2)];
+    $discount = $coupon ? coupon_discount($coupon, $subtotal) : 0.0;
+    return ['count' => $count, 'subtotal' => $subtotal, 'discount' => $discount, 'shipping' => $shipping,
+            'total' => round($subtotal - $discount + $shipping, 2)];
+}
+
+/* ---------- cupões ---------- */
+function find_coupon(string $code, bool $lock = false): ?array
+{
+    $st = db()->prepare('SELECT * FROM coupons WHERE code = ?' . ($lock ? ' FOR UPDATE' : ''));
+    $st->execute([strtoupper(trim($code))]);
+    return $st->fetch() ?: null;
+}
+/* Devolve a razão por que o cupão não pode ser usado, ou null se for válido */
+function coupon_error(?array $c, float $subtotal): ?string
+{
+    if (!$c || !$c['active'])                                          return 'Esse cupão não existe ou já não está ativo.';
+    if ($c['expires_on'] !== null && $c['expires_on'] < date('Y-m-d')) return 'Esse cupão já expirou.';
+    if ($c['max_uses'] !== null && $c['used_count'] >= $c['max_uses']) return 'Esse cupão já atingiu o limite de utilizações.';
+    if ($subtotal < (float) $c['min_subtotal'])                        return 'Esse cupão só vale para compras a partir de ' . euro($c['min_subtotal']) . '.';
+    return null;
+}
+function coupon_discount(array $c, float $subtotal): float
+{
+    $d = $c['type'] === 'percent' ? $subtotal * (float) $c['value'] / 100 : (float) $c['value'];
+    return round(min($d, $subtotal), 2);
 }
 
 /* Comprimento de texto UTF-8 sem depender da extensão mbstring */

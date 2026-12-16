@@ -1,7 +1,7 @@
 <?php
 require __DIR__ . '/includes/bootstrap.php';
 
-$cut  = in_array($_GET['cut'] ?? '', CUTS, true) ? $_GET['cut'] : '';
+$cut  = in_array($_GET['cut'] ?? '', cuts(), true) ? $_GET['cut'] : '';
 $q    = trim((string) ($_GET['q'] ?? ''));
 $sort = in_array($_GET['sort'] ?? '', ['price-asc', 'price-desc'], true) ? $_GET['sort'] : 'relevance';
 
@@ -29,7 +29,7 @@ require __DIR__ . '/includes/header.php';
 
       <div class="controls">
         <a class="chip" href="<?= e(shop_link('', $q, $sort)) ?>"<?= $cut === '' ? ' aria-current="true"' : '' ?>>Todos</a>
-        <?php foreach (CUTS as $c): ?>
+        <?php foreach (cuts() as $c): ?>
           <a class="chip" href="<?= e(shop_link($c, $q, $sort)) ?>"<?= $cut === $c ? ' aria-current="true"' : '' ?>>Corte <?= e($c) ?></a>
         <?php endforeach; ?>
 
